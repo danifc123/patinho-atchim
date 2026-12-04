@@ -27,6 +27,8 @@ export async function createAlertWindow(distDir: string): Promise<AlertWindow> {
     fullscreenable: false,
     focusable: false,
     skipTaskbar: true,
+    // Windows: tool window (WS_EX_TOOLWINDOW), which Windows keeps out of the taskbar and Alt+Tab.
+    type: "toolbar",
     alwaysOnTop: true,
     webPreferences: {
       preload: path.join(distDir, "preload", "alert-preload.js"),

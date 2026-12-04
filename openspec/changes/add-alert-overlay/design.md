@@ -21,6 +21,7 @@ O projeto é novo: a pasta só tinha o `patinho_guarda_chuva.gif` (468×432 px, 
    - `transparent` exige janela sem moldura;
    - níveis de `pop-up-menu` para cima ficam acima da barra de tarefas;
    - `showInactive()` mostra a janela sem dar foco.
+   - `type: "toolbar"` liga `WS_EX_TOOLWINDOW` (verificado no estilo da janela). Sem ele, o alerta só tinha `WS_EX_NOACTIVATE`, que não garante ficar fora do Alt+Tab; com ele, o Windows mantém a janela fora da barra de tarefas e do Alt+Tab (verificado no seletor Ctrl+Alt+Tab).
    - *Alternativa descartada:* criar uma janela por alerta. É mais lento (cada criação carrega a página) e arrisca piscar na tela.
 2. **Animação em CSS dentro da janela**, que já fica parada no canto. Mover a janela pelo processo principal com `setBounds` em laço é mais pesado e pode tremer em telas com escala de DPI.
 3. **Pixel art:** `image-rendering: pixelated` no `<img>` do GIF, exibido a 234×216 px. O GIF original (468×432) desenha cada pixel da arte como um bloco de 6×6 px (medido), então 0,5× dá blocos exatos de 3×3 px. Escalas que não dividem 6 (ex.: 0,4×) deixariam os "pixels" com larguras desiguais. Em escala de exibição do Windows diferente de 100%, o tamanho físico muda; a nitidez é verificada em 100% e 150%.
