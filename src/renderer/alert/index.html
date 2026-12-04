@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'"
+    />
+    <title>Patinho Atchim - alerta</title>
+    <link rel="stylesheet" href="../shared/pixel.css" />
+    <link rel="stylesheet" href="alert.css" />
+  </head>
+  <body>
+    <section class="alert" data-alert data-phase="hidden" role="status" aria-live="polite">
+      <img class="alert__duck" src="../assets/patinho_guarda_chuva.gif" alt="Patinho com guarda-chuva" width="234" height="216" />
+      <div class="alert__panel">
+        <p class="alert__title" data-alert-title></p>
+        <p class="alert__count" data-alert-count></p>
+        <p class="alert__phrase" data-alert-phrase></p>
+      </div>
+    </section>
+    <script src="alert.js"></script>
+  </body>
+</html>

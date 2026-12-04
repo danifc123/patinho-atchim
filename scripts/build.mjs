@@ -1,0 +1,42 @@
+// Bundles main, preloads and renderer pages with esbuild and copies static assets into dist/.
+// Type checking is done separately by `npm run typecheck`.
+import { build } from "esbuild";
+import { cp, mkdir, rm } from "node:fs/promises";
+
+const DIST = "dist";
+
+const FONT_FILES = ["press-start-2p-latin-400-normal.woff2", "press-start-2p-latin-ext-400-normal.woff2"];
+const FONT_SOURCE = "node_modules/@fontsource/press-start-2p/files";
+
+const nodeTarget = { bundle: true, platform: "node", format: "cjs", target: "node22", external: ["electron"] };
+
+await rm(DIST, { recursive: true, force: true });
+
+await Promise.all([
+  build({ ...nodeTarget, entryPoints: ["src/main/main.ts"], outfile: `${DIST}/main/main.js`, sourcemap: true }),
+  // Sandboxed preloads may only require("electron"): everything else must be bundled in.
+  build({
+    ...nodeTarget,
+    entryPoints: ["src/preload/alert-preload.ts", "src/preload/control-preload.ts"],
+    outdir: `${DIST}/preload`,
+  }),
+  build({
+    bundle: true,
+    platform: "browser",
+    format: "iife",
+    target: "chrome130",
+    entryPoints: { "alert/alert": "src/renderer/alert/alert.ts", "control/control": "src/renderer/control/control.ts" },
+    outdir: `${DIST}/renderer`,
+  }),
+]);
+
+await cp("src/renderer", `${DIST}/renderer`, {
+  recursive: true,
+  filter: (source) => !source.endsWith(".ts"),
+});
+await mkdir(`${DIST}/renderer/fonts`, { recursive: true });
+await Promise.all(FONT_FILES.map((file) => cp(`${FONT_SOURCE}/${file}`, `${DIST}/renderer/fonts/${file}`)));
+await mkdir(`${DIST}/renderer/assets`, { recursive: true });
+await cp("patinho_guarda_chuva.gif", `${DIST}/renderer/assets/patinho_guarda_chuva.gif`);
+
+console.log("build ok");

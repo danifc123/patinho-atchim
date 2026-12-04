@@ -1,0 +1,23 @@
+{
+  "name": "patinho-atchim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contador de espirros com alerta de patinho na tela (Windows, offline).",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@fontsource/press-start-2p": "5.3.0",
+    "electron": "45.6.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
