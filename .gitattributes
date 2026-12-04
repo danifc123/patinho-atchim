@@ -1,0 +1,10 @@
+# Store text files with LF in the repo and in the working copy, regardless of core.autocrlf.
+* text=auto eol=lf
+
+# Binary assets
+*.gif binary
+*.png binary
+*.ico binary
+*.woff2 binary
+*.tflite binary
+*.wasm binary
