@@ -3,6 +3,7 @@ import type { AlertContent, AlertState } from "../domain/alert-lifecycle";
 /** IPC channel names shared by the main process and the preloads. */
 export const IPC_CHANNELS = {
   alertView: "alert:view",
+  simulateSneeze: "control:simulate-sneeze",
   testAlert: "control:test-alert",
 } as const;
 
@@ -19,5 +20,6 @@ export interface AlertPageApi {
 
 /** API the control preload exposes as `window.patinhoControl`. */
 export interface ControlPageApi {
+  simulateSneeze(): void;
   triggerTestAlert(): void;
 }
