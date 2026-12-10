@@ -52,4 +52,6 @@ await Promise.all(
 );
 await cp("resources/models/yamnet.tflite", `${DIST}/renderer/detector/models/yamnet.tflite`);
 
+await cp("resources/icons/tray.ico", `${DIST}/icons/tray.ico`);
+
 console.log("build ok");

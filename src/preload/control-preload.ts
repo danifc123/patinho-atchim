@@ -13,7 +13,6 @@ const api: ControlPageApi = {
   },
   simulateSneeze: () => ipcRenderer.send(IPC_CHANNELS.simulateSneeze),
   toggleListening: () => ipcRenderer.send(IPC_CHANNELS.toggleListening),
-  triggerTestAlert: () => ipcRenderer.send(IPC_CHANNELS.testAlert),
 };
 
 contextBridge.exposeInMainWorld("patinhoControl", api);

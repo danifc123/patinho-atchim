@@ -9,7 +9,6 @@ export const IPC_CHANNELS = {
   listeningState: "control:listening-state",
   simulateSneeze: "control:simulate-sneeze",
   sneezeScore: "control:sneeze-score",
-  testAlert: "control:test-alert",
   toggleListening: "control:toggle-listening",
 } as const;
 
@@ -20,6 +19,16 @@ export interface AlertView {
 }
 
 export type ListeningState = "needs-consent" | "declined" | "starting" | "listening" | "paused" | "unavailable";
+
+/** How each state is named to the user, in the panel and in the tray. */
+export const LISTENING_LABELS: Readonly<Record<ListeningState, string>> = {
+  declined: "Microfone desligado",
+  listening: "Escutando",
+  "needs-consent": "Microfone desligado",
+  paused: "Pausado",
+  starting: "Ligando o microfone...",
+  unavailable: "Sem microfone",
+};
 
 /** Everything that leaves the detector window: never audio, only status and a score. */
 export type DetectorReport =
@@ -40,7 +49,6 @@ export interface ControlPageApi {
   onSneezeScore(callback: (score: number) => void): void;
   simulateSneeze(): void;
   toggleListening(): void;
-  triggerTestAlert(): void;
 }
 
 /** API the detector preload exposes as `window.patinhoDetector`. */

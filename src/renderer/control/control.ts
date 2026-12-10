@@ -1,17 +1,8 @@
-import type { ListeningState } from "../../shared/ipc";
+import { LISTENING_LABELS, type ListeningState } from "../../shared/ipc";
 import { requireElement } from "../shared/dom";
 
 // How long the "highest score" stays on screen, so there is time to read it after a sound.
 const PEAK_MS = 5_000;
-
-const STATUS_TEXT: Readonly<Record<ListeningState, string>> = {
-  "needs-consent": "",
-  declined: "Microfone desligado",
-  starting: "Ligando o microfone...",
-  listening: "Escutando",
-  paused: "Pausado",
-  unavailable: "Sem microfone",
-};
 
 const TOGGLE_TEXT: Readonly<Record<ListeningState, string | null>> = {
   "needs-consent": null,
@@ -43,7 +34,7 @@ function showConsent(visible: boolean): void {
 function applyState(next: ListeningState): void {
   state = next;
   showConsent(next === "needs-consent");
-  statusLine.textContent = STATUS_TEXT[next];
+  statusLine.textContent = LISTENING_LABELS[next];
   const toggleText = TOGGLE_TEXT[next];
   toggleButton.hidden = toggleText === null;
   toggleButton.textContent = toggleText;
@@ -68,7 +59,6 @@ onClick("[data-decline-consent]", () => {
   showConsent(false);
 });
 onClick("[data-simulate-sneeze]", () => window.patinhoControl.simulateSneeze());
-onClick("[data-test-alert]", () => window.patinhoControl.triggerTestAlert());
 onClick("[data-toggle-listening]", () => {
   // After a refusal, show the explanation again instead of turning the microphone on directly.
   if (state === "declined") {

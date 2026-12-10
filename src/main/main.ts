@@ -9,6 +9,8 @@ import { SneezeCounter } from "./sneeze-counter";
 import { createConsentRepository } from "./store/consent-repository";
 import { createDailyCountRepository } from "./store/daily-count-repository";
 import { createSystemScheduler } from "./timer-scheduler";
+import { createTrayIcon, type TrayIcon } from "./tray/tray";
+import { buildTrayModel, type TrayAction } from "./tray/tray-menu";
 import { createAlertWindow } from "./windows/alert-window";
 import { createControlWindow } from "./windows/control-window";
 import { createDetectorWindow } from "./windows/detector-window";
@@ -18,6 +20,11 @@ const DIST_DIR = path.join(__dirname, "..");
 
 // To be calibrated with real sounds.
 const DETECTION = { threshold: 0.3, cooldownMs: 2_000 };
+
+// Keeps the tooltip right when the day turns with nothing else happening.
+const TRAY_REFRESH_MS = 60_000;
+
+let showPanel = (): void => {};
 
 async function start(): Promise<void> {
   Menu.setApplicationMenu(null);
@@ -40,15 +47,14 @@ async function start(): Promise<void> {
     now: () => new Date(),
     onSaveError: (error) => console.error("Could not save the sneeze count", error),
   });
-  const registerSneeze = (): void => alerts.showSneeze(counter.register());
-
-  const controlWindow = await createControlWindow(DIST_DIR);
-  controlWindow.on("closed", () => app.quit());
-  const sendToControl = (channel: string, payload: unknown): void => {
-    if (!controlWindow.isDestroyed()) {
-      controlWindow.webContents.send(channel, payload);
-    }
+  let tray: TrayIcon | null = null;
+  const registerSneeze = (): void => {
+    alerts.showSneeze(counter.register());
+    tray?.refresh();
   };
+
+  const panel = await createControlWindow(DIST_DIR);
+  showPanel = () => panel.show();
 
   const listening = new ListeningController({
     consent: createConsentRepository(path.join(userData, "consent.json")),
@@ -56,7 +62,10 @@ async function start(): Promise<void> {
     host: detectorWindow,
     now: () => performance.now(),
     onSneeze: registerSneeze,
-    onChange: (state) => sendToControl(IPC_CHANNELS.listeningState, state),
+    onChange: (state) => {
+      panel.send(IPC_CHANNELS.listeningState, state);
+      tray?.refresh();
+    },
     onSaveError: (error) => console.error("Could not save the microphone consent", error),
   });
   const onDetectorFailure = (reason: string): void => {
@@ -64,10 +73,10 @@ async function start(): Promise<void> {
     listening.onDetectorFailed();
   };
 
-  // Only the control window may send these.
+  // Only the panel may send these.
   const onControlMessage = (channel: string, action: () => void): void => {
     ipcMain.on(channel, (event) => {
-      if (event.sender.id === controlWindow.webContents.id) {
+      if (event.sender.id === panel.webContentsId) {
         action();
       }
     });
@@ -75,7 +84,6 @@ async function start(): Promise<void> {
   onControlMessage(IPC_CHANNELS.acceptConsent, () => listening.accept());
   onControlMessage(IPC_CHANNELS.declineConsent, () => listening.decline());
   onControlMessage(IPC_CHANNELS.simulateSneeze, registerSneeze);
-  onControlMessage(IPC_CHANNELS.testAlert, () => alerts.showTest(counter.todayCount()));
   onControlMessage(IPC_CHANNELS.toggleListening, () => listening.toggle());
 
   ipcMain.on(IPC_CHANNELS.detectorReport, (event, report: DetectorReport) => {
@@ -87,18 +95,44 @@ async function start(): Promise<void> {
     } else if (report.type === "failed") {
       onDetectorFailure(report.reason);
     } else if (report.type === "score" && Number.isFinite(report.score)) {
-      sendToControl(IPC_CHANNELS.sneezeScore, report.score);
+      panel.send(IPC_CHANNELS.sneezeScore, report.score);
       listening.onScore(report.score);
     }
   });
 
+  const trayActions: Readonly<Record<TrayAction, () => void>> = {
+    "open-panel": () => panel.show(),
+    quit: () => app.quit(),
+    "test-alert": () => alerts.showTest(counter.todayCount()),
+    "toggle-listening": () => listening.toggle(),
+  };
+  const trayIcon = createTrayIcon({
+    iconPath: path.join(DIST_DIR, "icons", "tray.ico"),
+    model: () => buildTrayModel(listening.state, counter.todayCount()),
+    onAction: (action) => trayActions[action](),
+  });
+  tray = trayIcon;
+  setInterval(() => trayIcon.refresh(), TRAY_REFRESH_MS);
+  app.on("will-quit", () => trayIcon.destroy());
+
   listening.start();
+  trayIcon.refresh();
+  // Only ask for attention when there is a question to answer.
+  if (listening.state === "needs-consent") {
+    panel.show();
+  }
 }
 
-app
-  .whenReady()
-  .then(start)
-  .catch((error: unknown) => {
-    console.error("Patinho Atchim failed to start", error);
-    app.exit(1);
-  });
+// A second launch only brings up the panel of the instance already running.
+if (app.requestSingleInstanceLock()) {
+  app.on("second-instance", () => showPanel());
+  app
+    .whenReady()
+    .then(start)
+    .catch((error: unknown) => {
+      console.error("Patinho Atchim failed to start", error);
+      app.exit(1);
+    });
+} else {
+  app.quit();
+}
