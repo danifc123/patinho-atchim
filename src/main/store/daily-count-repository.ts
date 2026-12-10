@@ -1,6 +1,5 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import path from "node:path";
 import type { DailyCount } from "../../domain/daily-count";
+import { readJsonFile, writeJsonFile } from "./json-file";
 
 export interface DailyCountRepository {
   load(): DailyCount | null;
@@ -11,21 +10,10 @@ export interface DailyCountRepository {
 export function createDailyCountRepository(filePath: string): DailyCountRepository {
   return {
     load() {
-      try {
-        const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"));
-        return isDailyCount(parsed) ? { day: parsed.day, count: parsed.count } : null;
-      } catch {
-        return null;
-      }
+      const parsed = readJsonFile(filePath);
+      return isDailyCount(parsed) ? { day: parsed.day, count: parsed.count } : null;
     },
-
-    // Write then rename: a crash mid-write never leaves a half-written file behind.
-    save(record) {
-      const temporaryPath = `${filePath}.tmp`;
-      mkdirSync(path.dirname(filePath), { recursive: true });
-      writeFileSync(temporaryPath, JSON.stringify(record), "utf8");
-      renameSync(temporaryPath, filePath);
-    },
+    save: (record) => writeJsonFile(filePath, record),
   };
 }
 

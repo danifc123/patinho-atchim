@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <!-- connect-src 'self' also blocks the usage logging built into the MediaPipe library. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
+    />
+    <title>Patinho Atchim - detector</title>
+  </head>
+  <body>
+    <script src="detector.js"></script>
+  </body>
+</html>

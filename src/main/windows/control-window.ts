@@ -1,11 +1,11 @@
 import { BrowserWindow } from "electron";
 import path from "node:path";
 
-/** Temporary window with the "Simular espirro" and "Testar alerta" buttons; replaced by the tray menu in stage (c). */
+/** Temporary window with consent, listening controls and test buttons; replaced by the tray menu in stage (c). */
 export async function createControlWindow(distDir: string): Promise<BrowserWindow> {
   const window = new BrowserWindow({
     width: 360,
-    height: 260,
+    height: 480,
     resizable: false,
     maximizable: false,
     title: "Patinho Atchim",

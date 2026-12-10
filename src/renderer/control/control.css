@@ -11,6 +11,25 @@ body {
   justify-items: center;
 }
 
+.control__section {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+
+.control__section[hidden],
+.control__button[hidden] {
+  display: none;
+}
+
+.control__text {
+  margin: 0;
+  max-width: 300px;
+  font-size: 10px;
+  line-height: 1.8;
+  text-align: center;
+}
+
 .control__title {
   margin: 0;
   font-size: 14px;

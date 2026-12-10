@@ -17,7 +17,7 @@ await Promise.all([
   // Sandboxed preloads may only require("electron"): everything else must be bundled in.
   build({
     ...nodeTarget,
-    entryPoints: ["src/preload/alert-preload.ts", "src/preload/control-preload.ts"],
+    entryPoints: ["src/preload/alert-preload.ts", "src/preload/control-preload.ts", "src/preload/detector-preload.ts"],
     outdir: `${DIST}/preload`,
   }),
   build({
@@ -25,7 +25,11 @@ await Promise.all([
     platform: "browser",
     format: "iife",
     target: "chrome130",
-    entryPoints: { "alert/alert": "src/renderer/alert/alert.ts", "control/control": "src/renderer/control/control.ts" },
+    entryPoints: {
+      "alert/alert": "src/renderer/alert/alert.ts",
+      "control/control": "src/renderer/control/control.ts",
+      "detector/detector": "src/renderer/detector/detector.ts",
+    },
     outdir: `${DIST}/renderer`,
   }),
 ]);
@@ -38,5 +42,14 @@ await mkdir(`${DIST}/renderer/fonts`, { recursive: true });
 await Promise.all(FONT_FILES.map((file) => cp(`${FONT_SOURCE}/${file}`, `${DIST}/renderer/fonts/${file}`)));
 await mkdir(`${DIST}/renderer/assets`, { recursive: true });
 await cp("patinho_guarda_chuva.gif", `${DIST}/renderer/assets/patinho_guarda_chuva.gif`);
+
+// Model and wasm are served from the detector page folder: everything is local.
+const WASM_SOURCE = "node_modules/@mediapipe/tasks-audio/wasm";
+await Promise.all(
+  ["audio_wasm_internal.js", "audio_wasm_internal.wasm"].map((file) =>
+    cp(`${WASM_SOURCE}/${file}`, `${DIST}/renderer/detector/wasm/${file}`),
+  ),
+);
+await cp("resources/models/yamnet.tflite", `${DIST}/renderer/detector/models/yamnet.tflite`);
 
 console.log("build ok");

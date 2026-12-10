@@ -37,5 +37,7 @@ OpenSpec em `openspec/` (fluxo `/opsx:propose` → `/opsx:apply` → `/opsx:arch
 - O npm desta máquina usa `allowScripts`: o `postinstall` do esbuild não roda, e não precisa (ele usa o binário opcional `@esbuild/win32-x64`). O Electron baixa o binário na primeira execução.
 - Para depurar as páginas sem DevTools aberto: `.\node_modules\electron\dist\electron.exe . --remote-debugging-port=9333` e conecte pelo `http://127.0.0.1:9333/json`. O `Runtime.evaluate` do DevTools escapa da CSP (o `eval` passa); para testar a CSP, injete um `<script>` inline.
 - No Windows PowerShell 5.1, `Set-Content -Encoding utf8` grava BOM e CRLF; para editar arquivos do repo, use outro caminho.
+- `@mediapipe/tasks-audio` tem envio de estatísticas embutido; quem o barra é a CSP do detector e o bloqueio de rede em `security.ts`. Não afrouxe nenhum dos dois.
+- Para testar a escuta sem microfone: `--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<wav>`.
 - O GIF ainda está na raiz do repo; o build copia para `dist/renderer/assets/`.
 - O GIF do patinho desenha cada pixel da arte como um bloco de 6×6 px (arte original de 78×72). Escalas que não dividem 6 deixam os pixels com larguras desiguais.
